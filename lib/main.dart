@@ -1,10 +1,16 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'screens/chat_screen.dart';
 import 'screens/registration.dart';
 import 'screens/sign_in_screen.dart';
 import 'screens/welcom_screen.dart';
 
-void main() {
+import 'package:firebase_core/firebase_core.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+
   runApp(const MyApp());
 }
 
