@@ -15,6 +15,7 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   final _auth = FirebaseAuth.instance;
   late User signInUser;
+
   @override
   void initState() {
     getCurrentUser();
@@ -49,7 +50,8 @@ class _ChatScreenState extends State<ChatScreen> {
         actions: [
           IconButton(
             onPressed: () {
-              // add here log out function
+              _auth.signOut();
+              Navigator.pop(context);
             },
             icon: Icon(Icons.close),
           ),

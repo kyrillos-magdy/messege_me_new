@@ -1,10 +1,10 @@
-
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../widgets/field_widget.dart';
 import '../../widgets/my_button.dart';
 import 'chat_screen.dart';
+
+import 'package:firebase_auth/firebase_auth.dart';
 
 class SignInScreen extends StatefulWidget {
   static const String route = "Sign_Screen";
@@ -15,6 +15,10 @@ class SignInScreen extends StatefulWidget {
 }
 
 class _SignInScreenState extends State<SignInScreen> {
+  final _auth = FirebaseAuth.instance;
+  late String email;
+  late String password;
+  bool isLoading = false;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -34,21 +38,43 @@ class _SignInScreenState extends State<SignInScreen> {
                 child: Image.asset("assets/images/logo.png"),
               ),
               SizedBox(height: 50),
-              Field(hintText: "enter Your Email", onChanged: (value) => {}),
+              Field(
+                hintText: "enter Your Email",
+                onChanged: (value) => {email = value},
+              ),
               SizedBox(height: 8),
               Field(
                 hintText: "enter Your Password",
-                onChanged: (value) => {},
+                onChanged: (value) => {password = value},
                 obscureText: true,
               ),
               SizedBox(height: 10),
-              MyButton(
-                text: "SignIn",
-                onPressed: () {
-                  Navigator.pushNamed(context, ChatScreen.route);
-                },
-                color: Colors.yellow[900]!,
-              ),
+              isLoading
+                  ? Center(child: CircularProgressIndicator())
+                  : MyButton(
+                      text: "SignIn",
+                      onPressed: () async {
+                        setState(() {
+                          isLoading = true;
+                        });
+                        try {
+                          final user = await _auth.signInWithEmailAndPassword(
+                            email: email,
+                            password: password,
+                          );
+                          if (!context.mounted) return;
+                          // عشان لو مستخدم عيلق طلب دخول و قفل الاب قبل ما النتيجة تيجي
+                          Navigator.pushNamed(context, ChatScreen.route);
+                        } catch (e) {
+                          print(e);
+                        } finally {
+                          setState(() {
+                            isLoading = false;
+                          });
+                        }
+                      },
+                      color: Colors.yellow[900]!,
+                    ),
             ],
           ),
         ),

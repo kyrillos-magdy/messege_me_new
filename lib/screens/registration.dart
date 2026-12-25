@@ -19,6 +19,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
   late String email;
   late String password;
+  bool isLoading = false;
 
   @override
   Widget build(BuildContext context) {
@@ -50,22 +51,31 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 obscureText: true,
               ),
               SizedBox(height: 10),
-              MyButton(
-                text: "Register",
-                onPressed: () async {
-                  try {
-                    final newUser = await _auth.createUserWithEmailAndPassword(
-                      email: email,
-                      password: password,
-                    );
-                  Navigator.pushNamed(context, ChatScreen.route);
-
-                  } catch (e) {
-                    print(e);
-                  }
-                },
-                color: Colors.blue[800]!,
-              ),
+              isLoading
+                  ? Center(child: CircularProgressIndicator())
+                  : MyButton(
+                      text: "Register",
+                      onPressed: () async {
+                        setState(() {
+                          isLoading = true;
+                        });
+                        try {
+                          final newUser = await _auth
+                              .createUserWithEmailAndPassword(
+                                email: email,
+                                password: password,
+                              );
+                          Navigator.pushNamed(context, ChatScreen.route);
+                        } catch (e) {
+                          print(e);
+                        } finally {
+                          setState(() {
+                            isLoading = false;
+                          });
+                        }
+                      },
+                      color: Colors.blue[800]!,
+                    ),
             ],
           ),
         ),
