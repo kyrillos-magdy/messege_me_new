@@ -66,14 +66,17 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                             email: email,
                             password: password,
                           );
-                          if (!mounted) return;
+                          // التأكد من ان الصفحة موجودة ام لا
+                          if (!context.mounted) return;
                           (Navigator.pushNamed(context, ChatScreen.route));
                         } catch (e) {
                           debugPrint(e.toString());
                         } finally {
-                          setState(() {
-                            isLoading = false;
-                          });
+                          if (mounted) {
+                            setState(() {
+                              isLoading = false;
+                            });
+                          }
                         }
                       },
                       color: Colors.blue[800]!,
