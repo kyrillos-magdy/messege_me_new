@@ -35,10 +35,10 @@ class _ChatScreenState extends State<ChatScreen> {
 
       if (user != null) {
         signInUser = user;
-        print(signInUser.email);
+        debugPrint(signInUser.email);
       }
     } catch (e) {
-      print(e);
+      debugPrint(e.toString());
     }
   }
 

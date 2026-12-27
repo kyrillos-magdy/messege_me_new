@@ -60,7 +60,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           isLoading = true;
                         });
                         try {
-                          final user = await _auth.signInWithEmailAndPassword(
+                          await _auth.signInWithEmailAndPassword(
                             email: email,
                             password: password,
                           );
@@ -68,7 +68,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           // عشان لو مستخدم عيلق طلب دخول و قفل الاب قبل ما النتيجة تيجي
                           Navigator.pushNamed(context, ChatScreen.route);
                         } catch (e) {
-                          print(e);
+                          debugPrint(e.toString());
                         } finally {
                           setState(() {
                             isLoading = false;

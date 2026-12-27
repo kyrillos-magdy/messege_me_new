@@ -62,14 +62,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                           isLoading = true;
                         });
                         try {
-                          final newUser = await _auth
-                              .createUserWithEmailAndPassword(
-                                email: email,
-                                password: password,
-                              );
-                          Navigator.pushNamed(context, ChatScreen.route);
+                          await _auth.createUserWithEmailAndPassword(
+                            email: email,
+                            password: password,
+                          );
+                          if (!mounted) return;
+                          (Navigator.pushNamed(context, ChatScreen.route));
                         } catch (e) {
-                          print(e);
+                          debugPrint(e.toString());
                         } finally {
                           setState(() {
                             isLoading = false;
