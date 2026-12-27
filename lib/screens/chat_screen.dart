@@ -1,8 +1,14 @@
+import 'package:app_3_new/screens/welcom_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../widgets/field_widget.dart';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+final _firestore = FirebaseFirestore.instance;
+late User signInUser; // this will give us email
 
 class ChatScreen extends StatefulWidget {
   static const String route = "chat_screen";
@@ -13,9 +19,10 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
+  final TextEditingController _textEditingController = TextEditingController();
   final _auth = FirebaseAuth.instance;
-  late User signInUser;
 
+  String? messageText; // this will give us text
   @override
   void initState() {
     getCurrentUser();
@@ -35,6 +42,22 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
+  // get all messages by button press by future<querySnapshot>
+  // void getMessages() async {
+  //   final messages = await _firestore.collection('messages').get();
+  //   for (var message in messages.docs) {
+  //     print(message.data());
+  //   }
+  // }
+  // get all messages by button press by stream < querySnapshot >
+  // void messagesStream() async {
+  //   await for (var snapshot in _firestore.collection('messages').snapshots()) {
+  //     for (var message in snapshot.docs) {
+  //       print(message.data());
+  //     }
+  //   }
+  // }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -50,15 +73,19 @@ class _ChatScreenState extends State<ChatScreen> {
         actions: [
           IconButton(
             onPressed: () {
+              // messagesStream();
               _auth.signOut();
-              Navigator.pop(context);
+              Navigator.pushNamed(context, WelcomScreen.route);
             },
-            icon: Icon(Icons.close),
+            icon: Icon(Icons.logout),
           ),
         ],
       ),
       body: SafeArea(
         child: GestureDetector(
+          // HitTestBehavior يسمح الجيستشر بإستقبال
+          // الضغطات على المساحت الشفافة والفارغة ايضا
+          behavior: HitTestBehavior.translucent,
           onTap: () {
             FocusScope.of(context).unfocus();
           },
@@ -66,7 +93,7 @@ class _ChatScreenState extends State<ChatScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(),
+              MessageStreamBuilder(),
               Container(
                 decoration: BoxDecoration(
                   border: Border(
@@ -76,9 +103,12 @@ class _ChatScreenState extends State<ChatScreen> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Field(
+                      child: FieldWidget(
+                        controller: _textEditingController,
                         hintText: "Write Your message here..",
-                        onChanged: (value) {},
+                        onChanged: (value) {
+                          messageText = value;
+                        },
                         inputBorder: false,
                       ),
                     ),
@@ -91,7 +121,14 @@ class _ChatScreenState extends State<ChatScreen> {
                           fontSize: 18,
                         ),
                       ),
-                      onPressed: () {},
+                      onPressed: () {
+                        _textEditingController.clear();
+                        _firestore.collection("messages").add({
+                          'text': messageText,
+                          'sender': signInUser.email,
+                          'time': FieldValue.serverTimestamp(),
+                        });
+                      },
                     ),
                   ],
                 ),
@@ -99,6 +136,100 @@ class _ChatScreenState extends State<ChatScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class MessageStreamBuilder extends StatelessWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<QuerySnapshot>(
+      stream: _firestore.collection('messages').orderBy("time").snapshots(),
+      builder: (context, snapshot) {
+        List<Widget> messageWidgets = [];
+        if (!snapshot.hasData) {
+          return Center(
+            child: const CircularProgressIndicator.adaptive(
+              backgroundColor: Colors.blue,
+            ),
+          );
+        }
+        final messages = snapshot.data!.docs.reversed;
+        for (var message in messages) {
+          final messageText = message.get('text');
+          final messageSender = message.get('sender');
+          final currentUser = signInUser.email;
+
+          final messageWidget = MessageLine(
+            isMe: (currentUser == messageSender) ? true : false,
+            sender: messageSender,
+            text: messageText,
+          );
+          messageWidgets.add(messageWidget);
+        }
+        return Expanded(
+          child: ListView(
+            reverse: true,
+            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 20),
+            children: messageWidgets,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class MessageLine extends StatelessWidget {
+  const MessageLine({
+    super.key,
+    required this.sender,
+    required this.text,
+    required this.isMe,
+  });
+  final String sender;
+  final String text;
+  final bool isMe;
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(10.0),
+      child: Column(
+        crossAxisAlignment: isMe
+            ? CrossAxisAlignment.end
+            : CrossAxisAlignment.start,
+        children: [
+          Text(
+            sender,
+            style: TextStyle(fontSize: 12, color: Colors.yellow[900]),
+          ),
+
+          Material(
+            borderRadius: BorderRadius.only(
+              topRight: isMe ? Radius.zero : Radius.circular(30),
+              topLeft: isMe ? Radius.circular(30) : Radius.zero,
+              bottomLeft: Radius.circular(30),
+              bottomRight: Radius.circular(30),
+            ),
+            elevation: 10,
+            color: isMe ? Colors.blue[800] : Colors.white,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: 10.0,
+                horizontal: 20,
+              ),
+              child: Text(
+                "$text ",
+                style: TextStyle(
+                  fontSize: 15,
+                  color: isMe ? Colors.white : Colors.black,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

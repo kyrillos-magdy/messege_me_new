@@ -40,12 +40,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 child: Image.asset("assets/images/logo.png"),
               ),
               SizedBox(height: 50),
-              Field(
+              FieldWidget(
+                keyboardType: TextInputType.emailAddress,
                 hintText: "enter Your Email",
                 onChanged: (value) => {email = value},
               ),
               SizedBox(height: 8),
-              Field(
+              FieldWidget(
+                keyboardType: TextInputType.emailAddress,
                 hintText: "enter Your Password",
                 onChanged: (value) => {password = value},
                 obscureText: true,

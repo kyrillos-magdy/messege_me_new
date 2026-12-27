@@ -1,21 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 
-class Field extends StatelessWidget {
-  const Field({
+class FieldWidget extends StatelessWidget {
+  const FieldWidget({
     super.key,
     this.obscureText = false,
     required this.hintText,
     required this.onChanged,
     this.inputBorder = true,
+    this.controller,
+    this.keyboardType = TextInputType.text,
   });
   final bool obscureText;
   final bool inputBorder;
   final String hintText;
   final ValueChanged<String> onChanged;
+  final TextEditingController? controller;
+  final TextInputType keyboardType;
   @override
   Widget build(BuildContext context) {
     return TextField(
-      keyboardType: TextInputType.emailAddress,
+      autofocus: false,
+      controller: controller,
+      keyboardType: keyboardType,
       textAlign: TextAlign.center,
       onChanged: onChanged,
       obscureText: obscureText,
@@ -31,15 +37,17 @@ class Field extends StatelessWidget {
                 borderRadius: BorderRadius.all(Radius.circular(10)),
               )
             : InputBorder.none,
-        focusedBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: Colors.blue, width: 2),
-          borderRadius: BorderRadius.all(Radius.circular(10)),
-        ),
+        focusedBorder: inputBorder
+            ? OutlineInputBorder(
+                borderSide: BorderSide(color: Colors.blue, width: 2),
+                borderRadius: BorderRadius.all(Radius.circular(10)),
+              )
+            : InputBorder.none,
       ),
     );
   }
 }
-// القاعدة 
+// القاعدة
 // border: الشكل الاساسي الافتراضي
-// enabledBorder : مفعل وغير محدد 
-// focusedBorder : بعد الضغط 
+// enabledBorder : مفعل وغير محدد
+// focusedBorder : بعد الضغط
